@@ -1,0 +1,21 @@
+{
+  "nazev": "VU3 - Kvalifikace a vztahy mezi lékaři",
+  "prvni_den": "po",
+  "dnu": 7,
+  "lekari": {
+    "Adam": ["chirurgie"], "Barbora": ["chirurgie"], "Cyril": ["chirurgie"],
+    "David": [], "Eva": [], "Filip": [],
+    "Gabriela": ["chirurgie", "intenzivní medicína"], "Hana": ["anesteziologie"]
+  },
+  "obsazeni": [{"pocet": 2}],
+  "pravidla": [
+    {"typ": "kvalifikace", "kvalifikace": "chirurgie", "min": 1, "popis": "Na směně aspoň jeden chirurg"},
+    {"typ": "pocet", "max": 1, "za": "den", "popis": "Nejvýše jedna služba denně"},
+    {"typ": "jen_s", "lekari": ["David"], "s": ["Adam", "Gabriela"], "popis": "David jen s Adamem nebo Gabrielou"},
+    {"typ": "ne_spolu", "lekari": ["Barbora", "Cyril"], "popis": "Barbora a Cyril ne spolu"},
+    {"typ": "zakaz", "lekari": ["Eva"], "dny": ["ut", "ct"], "popis": "Eva nemůže v úterý a ve čtvrtek"},
+    {"typ": "zakaz", "lekari": ["Filip"], "dny": ["so", "ne"], "popis": "Filip jen ve všední dny"},
+    {"typ": "po_sobe", "lekari": ["Gabriela"], "smeny": ["noc"], "max": 1, "popis": "Gabriela ne dvě noci po sobě"},
+    {"typ": "zakaz", "lekari": ["Hana"], "smeny": ["noc"], "popis": "Hana jen ve dne"}
+  ]
+}

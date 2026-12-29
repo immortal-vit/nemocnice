@@ -1,0 +1,10 @@
+{
+  "nazev": "VO1 - Jednoduché plánování",
+  "prvni_den": "po",
+  "dnu": 2,
+  "lekari": {"Adam": [], "Barbora": []},
+  "obsazeni": [{"pocet": 1}],
+  "pravidla": [
+    {"typ": "pocet", "max": 1, "za": "den", "popis": "Nejvýše jedna služba denně"}
+  ]
+}

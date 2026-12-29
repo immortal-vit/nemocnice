@@ -1,0 +1,18 @@
+{
+  "nazev": "O4V - Změny v průběhu plánovaného období",
+  "prvni_den": "po",
+  "dnu": 28,
+  "lekari": {"Adam": [], "Barbora": [], "Cyril": [], "David": [], "Eva": [],
+             "Filip": [], "Gabriela": [], "Hana": [], "Ivan": [], "Jana": []},
+  "obsazeni": [{"pocet": 2}, {"dny": ["po", "ut", "st", "ct", "pa"], "smeny": ["den"], "pocet": 3}],
+  "pravidla": [
+    {"typ": "zakaz", "lekari": ["Adam"], "tydny": [2], "popis": "Adam má 2. týden dovolenou"},
+    {"typ": "zakaz", "lekari": ["Barbora"], "dny": ["po"], "krome": [22], "popis": "Barbora ne v pondělí, kromě posledního (22. den)"},
+    {"typ": "zakaz", "lekari": ["Cyril"], "smeny": ["noc"], "tydny": [1, 2], "popis": "Cyril první dva týdny jen ve dne"},
+    {"typ": "pocet", "lekari": ["David"], "max": 8, "za": "obdobi", "popis": "David nejvýše 8 služeb celkem"},
+    {"typ": "ne_spolu", "lekari": ["Eva", "Filip"], "dny": ["po", "ut", "st", "ct", "pa"], "popis": "Eva a Filip spolu jen o víkendu"},
+    {"typ": "po_sobe", "lekari": ["Gabriela"], "max": 3, "popis": "Gabriela nejvýše 3 dny za sebou"},
+    {"typ": "pocet", "lekari": ["Hana"], "smeny": ["den"], "min": 1, "za": "tyden", "popis": "Hana každý týden aspoň 1 denní"},
+    {"typ": "pocet", "max": 1, "za": "den", "popis": "Nejvýše jedna služba denně"}
+  ]
+}
