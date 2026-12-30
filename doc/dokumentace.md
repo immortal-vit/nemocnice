@@ -4,6 +4,7 @@
 |---|---|
 | Autor | Vít Bukovjan |
 | Kontakt | vbukovjan@gmail.com |
+| Repozitář | https://github.com/immortal-vit/nemocnice |
 | Škola | SPŠE Ječná, předmět PV, 4. ročník |
 | Datum | prosinec 2026 |
 | Verze | 1.0 |
