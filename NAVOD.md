@@ -1,5 +1,7 @@
 # Plánování směn v malé nemocnici
 
+Podrobná dokumentace: [doc/dokumentace.md](doc/dokumentace.md)
+
 Spuštění bez vývojového prostředí: dvojklik na `bin/spustit.bat`. Potřebuje jen Python 3, žádné knihovny navíc.
 
 Běžný postup: `nacti vt2` → `rezim limit 10` → `start` → `stav` → `vysledek 1`.
