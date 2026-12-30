@@ -1,138 +1,138 @@
-"""Konzole. Počítají jiné procesy, proto reaguje na příkazy i během výpočtu."""
+"""Console. Other processes do the calculation, so it reacts to commands at any time."""
 import multiprocessing
 import os
 import threading
 from datetime import datetime
 
-from hledani import nemozne_dny, proc_to_nejde
-from pravidla import nacti
-from vypocet import Vypocet, tabulka, zapis
+from calculation import Calculation, table, write_log
+from rules import load
+from search import impossible_days, why_impossible
 
-DENIK = "vysledky/denik.txt"
-ZAMEK = "bezi.lock"
-NAPOVEDA = """
-  nacti vo1          načte situaci config/vo1.json
-  rezim bez          najde všechny rozpisy
-  rezim limit 10     najde 10 rozpisů a skončí
-  rezim timeout 30   hledá nejvýš 30 sekund
-  procesy 4          počet výpočetních procesů
-  start              zahájí hledání
-  stav               průběh výpočtu a činnost pracovníků
-  pauza, resume      pozastaví a obnoví výpočet
-  restart            načte soubor znovu a začne od začátku
-  vysledek 1         ukáže 1. nalezený rozpis
-  proc               zjistí, které pravidlo brání tomu, aby rozpis existoval
-  napoveda           tento seznam
-  konec              okamžitě ukončí program i všechny procesy
+LOG = "results/log.txt"
+LOCK = "running.lock"
+HELP = """
+  load vo1           loads the situation config/vo1.json
+  mode all           finds all schedules
+  mode limit 10      finds 10 schedules and ends
+  mode timeout 30    searches for 30 seconds at most
+  processes 4        number of computing processes
+  start              starts the search
+  status             progress of the calculation and activity of the workers
+  pause, resume      pauses and resumes the calculation
+  restart            loads the file again and starts from the beginning
+  result 1           shows the 1st schedule found
+  why                finds out which rule prevents a schedule from existing
+  help               this list
+  exit               immediately ends the program and all processes
 """
 
 
-class Konzole:
+class Console:
     def __init__(self):
-        self.jmeno = None
-        self.situace = None
-        self.vypocet = None
+        self.name = None
+        self.situation = None
+        self.calculation = None
         self.limit = None
         self.timeout = None
-        self.procesu = multiprocessing.cpu_count()
+        self.process_count = multiprocessing.cpu_count()
 
-    def pocita(self):
-        return self.vypocet is not None and self.vypocet.stav == "počítá"
+    def is_calculating(self):
+        return self.calculation is not None and self.calculation.state == "calculating"
 
-    def nacti(self, jmeno):
-        self.situace = nacti(f"config/{jmeno}.json")
-        self.jmeno = jmeno
-        print(self.situace["nazev"], "- lékaři:", ", ".join(self.situace["lekari"]))
-        for p in self.situace["pravidla"]:
-            print("  -", p.get("popis", p["typ"]))
-        if not any(p["typ"] == "odpocinek" for p in self.situace["pravidla"]):
-            print("  POZOR: není zadaný odpočinek, lékař může jít po noční hned na denní.")
+    def load(self, name):
+        self.situation = load(f"config/{name}.json")
+        self.name = name
+        print(self.situation["name"], "- doctors:", ", ".join(self.situation["doctors"]))
+        for p in self.situation["rules"]:
+            print("  -", p.get("text", p["type"]))
+        if not any(p["type"] == "rest" for p in self.situation["rules"]):
+            print("  WARNING: no rest is set, a doctor may work a day shift right after a night shift.")
 
     def start(self):
-        soubor = datetime.now().strftime("vysledky/%Y-%m-%d_%H-%M-%S.txt")
-        self.vypocet = Vypocet(self.situace, self.limit, self.timeout, self.procesu, DENIK, soubor)
-        print("Výpočet běží.")
+        file = datetime.now().strftime("results/%Y-%m-%d_%H-%M-%S.txt")
+        self.calculation = Calculation(self.situation, self.limit, self.timeout, self.process_count, LOG, file)
+        print("The calculation is running.")
 
-    def stav(self):
-        v = self.vypocet
-        print(v.stav if v.bezi.is_set() else "POZASTAVENO", f"- čas {v.cas:.1f} s,",
-              f"rozdáno úkolů {min(v.dalsi.value, len(v.ukoly))} z {len(v.ukoly)},",
-              f"nalezeno {v.pocet()}")
-        for i in range(len(v.procesy)):
-            print(f"  pracovník {i + 1}: úkol {v.cinnost[i] or '-'}, kroků {v.kroky[i]}")
+    def status(self):
+        c = self.calculation
+        print(c.state if c.running.is_set() else "PAUSED", f"- time {c.time:.1f} s,",
+              f"tasks given out {min(c.next_task.value, len(c.tasks))} of {len(c.tasks)},",
+              f"found {c.count()}")
+        for i in range(len(c.processes)):
+            print(f"  worker {i + 1}: task {c.activity[i] or '-'}, steps {c.steps[i]}")
 
-    def proc(self):
-        print("  Dny, které nejde obsadit:", nemozne_dny(self.situace) or "každý zvlášť jde")
-        for popis, odpoved in proc_to_nejde(self.situace):
-            print(f"  Existoval by rozpis bez pravidla \"{popis}\"? {odpoved}")
+    def why(self):
+        print("  Days that cannot be filled:", impossible_days(self.situation) or "each one alone can be")
+        for text, answer in why_impossible(self.situation):
+            print(f"  Would a schedule exist without the rule \"{text}\"? {answer}")
         print("> ", end="", flush=True)
 
-    def proved(self, prikaz, hodnoty):
-        if prikaz == "napoveda":
-            print(NAPOVEDA)
-        elif prikaz == "nacti" and not self.pocita():
-            self.nacti(hodnoty[0])
-        elif prikaz == "rezim" and hodnoty[0] in ("bez", "limit", "timeout"):
-            cislo = 0 if hodnoty[0] == "bez" else int(hodnoty[1])
-            self.limit = cislo if hodnoty[0] == "limit" else None
-            self.timeout = cislo if hodnoty[0] == "timeout" else None
-            print("Nastaveno, platí od dalšího startu.")
-        elif prikaz == "procesy" and 1 <= int(hodnoty[0]) <= 60:
-            self.procesu = int(hodnoty[0])
-            print("Nastaveno, platí od dalšího startu.")
-        elif prikaz == "start" and self.situace and not self.pocita():
+    def execute(self, command, values):
+        if command == "help":
+            print(HELP)
+        elif command == "load" and not self.is_calculating():
+            self.load(values[0])
+        elif command == "mode" and values[0] in ("all", "limit", "timeout"):
+            number = 0 if values[0] == "all" else int(values[1])
+            self.limit = number if values[0] == "limit" else None
+            self.timeout = number if values[0] == "timeout" else None
+            print("Set, valid from the next start.")
+        elif command == "processes" and 1 <= int(values[0]) <= 60:
+            self.process_count = int(values[0])
+            print("Set, valid from the next start.")
+        elif command == "start" and self.situation and not self.is_calculating():
             self.start()
-        elif prikaz == "restart" and self.situace:
-            self.nacti(self.jmeno)         # při chybě v souboru starý výpočet běží dál
-            if self.pocita():
-                self.vypocet.ukonci()
+        elif command == "restart" and self.situation:
+            self.load(self.name)           # if the file has an error, the old calculation goes on
+            if self.is_calculating():
+                self.calculation.kill()
             self.start()
-        elif prikaz == "stav" and self.vypocet:
-            self.stav()
-        elif prikaz == "pauza" and self.pocita():
-            self.vypocet.bezi.clear()
-            zapis(DENIK, "hlavní", "pauza")
-            print("Pozastaveno.")
-        elif prikaz == "resume" and self.pocita():
-            self.vypocet.bezi.set()
-            zapis(DENIK, "hlavní", "resume")
-            print("Pokračuje.")
-        elif prikaz == "vysledek" and self.vypocet and self.vypocet.rozpisy:
-            print(tabulka(self.vypocet.situace, self.vypocet.rozpisy[int(hodnoty[0]) - 1]))
-        elif prikaz == "proc" and self.situace and not self.pocita():
-            threading.Thread(target=self.proc, daemon=True).start()
+        elif command == "status" and self.calculation:
+            self.status()
+        elif command == "pause" and self.is_calculating():
+            self.calculation.running.clear()
+            write_log(LOG, "main", "pause")
+            print("Paused.")
+        elif command == "resume" and self.is_calculating():
+            self.calculation.running.set()
+            write_log(LOG, "main", "resume")
+            print("Resumed.")
+        elif command == "result" and self.calculation and self.calculation.schedules:
+            print(table(self.calculation.situation, self.calculation.schedules[int(values[0]) - 1]))
+        elif command == "why" and self.situation and not self.is_calculating():
+            threading.Thread(target=self.why, daemon=True).start()
         else:
-            print("Tohle teď nejde, nebo je příkaz špatně. Seznam příkazů: napoveda")
+            print("This is not possible now, or the command is wrong. List of commands: help")
 
 
 def main():
     os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-    os.makedirs("vysledky", exist_ok=True)
+    os.makedirs("results", exist_ok=True)
     try:
-        open(ZAMEK, "x").close()           # "x" selže, když soubor už existuje
+        open(LOCK, "x").close()            # "x" fails when the file already exists
     except FileExistsError:
-        if input("Program už běží, nebo minule spadl. Přesto spustit? (ano/ne) ") != "ano":
+        if input("The program is already running, or it crashed last time. Start anyway? (yes/no) ") != "yes":
             return
-    zapis(DENIK, "hlavní", "program spuštěn")
-    konzole = Konzole()
-    print(NAPOVEDA)
+    write_log(LOG, "main", "program started")
+    console = Console()
+    print(HELP)
     try:
         while True:
-            slova = input("> ").split()
-            if slova == ["konec"]:
+            words = input("> ").split()
+            if words == ["exit"]:
                 break
             try:
-                if slova:
-                    konzole.proved(slova[0], slova[1:])
-            except (ValueError, KeyError, IndexError, TypeError, OSError) as chyba:
-                print("Chyba v příkazu nebo v souboru:", repr(chyba))
+                if words:
+                    console.execute(words[0], words[1:])
+            except (ValueError, KeyError, IndexError, TypeError, OSError) as error:
+                print("Error in the command or in the file:", repr(error))
     except (KeyboardInterrupt, EOFError):
-        pass                               # Ctrl+C je taky konec
-    if konzole.pocita():
-        konzole.vypocet.ukonci()
-    zapis(DENIK, "hlavní", "program ukončen")
-    os.remove(ZAMEK)
+        pass                               # Ctrl+C is also an exit
+    if console.is_calculating():
+        console.calculation.kill()
+    write_log(LOG, "main", "program ended")
+    os.remove(LOCK)
 
 
-if __name__ == "__main__":                 # nové procesy si tento soubor načtou znovu
+if __name__ == "__main__":                 # new processes load this file again
     main()

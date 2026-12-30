@@ -1,21 +1,21 @@
 {
-  "nazev": "VU3 - Kvalifikace a vztahy mezi lékaři",
-  "prvni_den": "po",
-  "dnu": 7,
-  "lekari": {
-    "Adam": ["chirurgie"], "Barbora": ["chirurgie"], "Cyril": ["chirurgie"],
+  "name": "VU3 - Qualifications and relations between doctors",
+  "first_day": "mon",
+  "number_of_days": 7,
+  "doctors": {
+    "Adam": ["surgery"], "Barbora": ["surgery"], "Cyril": ["surgery"],
     "David": [], "Eva": [], "Filip": [],
-    "Gabriela": ["chirurgie", "intenzivní medicína"], "Hana": ["anesteziologie"]
+    "Gabriela": ["surgery", "intensive care"], "Hana": ["anesthesiology"]
   },
-  "obsazeni": [{"pocet": 2}],
-  "pravidla": [
-    {"typ": "kvalifikace", "kvalifikace": "chirurgie", "min": 1, "popis": "Na směně aspoň jeden chirurg"},
-    {"typ": "pocet", "max": 1, "za": "den", "popis": "Nejvýše jedna služba denně"},
-    {"typ": "jen_s", "lekari": ["David"], "s": ["Adam", "Gabriela"], "popis": "David jen s Adamem nebo Gabrielou"},
-    {"typ": "ne_spolu", "lekari": ["Barbora", "Cyril"], "popis": "Barbora a Cyril ne spolu"},
-    {"typ": "zakaz", "lekari": ["Eva"], "dny": ["ut", "ct"], "popis": "Eva nemůže v úterý a ve čtvrtek"},
-    {"typ": "zakaz", "lekari": ["Filip"], "dny": ["so", "ne"], "popis": "Filip jen ve všední dny"},
-    {"typ": "po_sobe", "lekari": ["Gabriela"], "smeny": ["noc"], "max": 1, "popis": "Gabriela ne dvě noci po sobě"},
-    {"typ": "zakaz", "lekari": ["Hana"], "smeny": ["noc"], "popis": "Hana jen ve dne"}
+  "staffing": [{"count": 2}],
+  "rules": [
+    {"type": "qualification", "qualification": "surgery", "min": 1, "text": "At least one surgeon on each shift"},
+    {"type": "count", "max": 1, "per": "day", "text": "At most one shift a day"},
+    {"type": "only_with", "doctors": ["David"], "with": ["Adam", "Gabriela"], "text": "David only with Adam or Gabriela"},
+    {"type": "not_together", "doctors": ["Barbora", "Cyril"], "text": "Barbora and Cyril not together"},
+    {"type": "forbidden", "doctors": ["Eva"], "days": ["tue", "thu"], "text": "Eva cannot work on Tuesday and Thursday"},
+    {"type": "forbidden", "doctors": ["Filip"], "days": ["sat", "sun"], "text": "Filip works only on weekdays"},
+    {"type": "in_a_row", "doctors": ["Gabriela"], "shifts": ["night"], "max": 1, "text": "Gabriela not two nights in a row"},
+    {"type": "forbidden", "doctors": ["Hana"], "shifts": ["night"], "text": "Hana works only day shifts"}
   ]
 }

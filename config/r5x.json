@@ -1,12 +1,12 @@
 {
-  "nazev": "R5X - Nedostatek personálu",
-  "prvni_den": "po",
-  "dnu": 7,
-  "lekari": {"Adam": [], "Barbora": [], "Cyril": [], "David": [], "Eva": [], "Filip": []},
-  "obsazeni": [{"pocet": 2}],
-  "pravidla": [
-    {"typ": "zakaz", "lekari": ["Adam", "Barbora", "Cyril"], "dny": ["pa"], "popis": "Adam, Barbora a Cyril jsou v pátek na konferenci"},
-    {"typ": "zakaz", "lekari": ["David"], "dny": ["pa"], "popis": "David má v pátek dovolenou"},
-    {"typ": "pocet", "max": 1, "za": "den", "popis": "Nejvýše jedna služba denně"}
+  "name": "R5X - Lack of staff",
+  "first_day": "mon",
+  "number_of_days": 7,
+  "doctors": {"Adam": [], "Barbora": [], "Cyril": [], "David": [], "Eva": [], "Filip": []},
+  "staffing": [{"count": 2}],
+  "rules": [
+    {"type": "forbidden", "doctors": ["Adam", "Barbora", "Cyril"], "days": ["fri"], "text": "Adam, Barbora and Cyril are at a conference on Friday"},
+    {"type": "forbidden", "doctors": ["David"], "days": ["fri"], "text": "David is on holiday on Friday"},
+    {"type": "count", "max": 1, "per": "day", "text": "At most one shift a day"}
   ]
 }

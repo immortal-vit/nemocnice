@@ -1,16 +1,16 @@
 {
-  "nazev": "VT2 - Individuální dostupnost lékařů",
-  "prvni_den": "po",
-  "dnu": 7,
-  "lekari": {"Adam": [], "Barbora": [], "Cyril": [], "David": [], "Eva": []},
-  "obsazeni": [{"pocet": 1}],
-  "pravidla": [
-    {"typ": "zakaz", "lekari": ["Adam"], "dny": ["po", "st"], "popis": "Adam nemůže v pondělí a ve středu"},
-    {"typ": "zakaz", "lekari": ["Barbora"], "dny": ["so", "ne"], "popis": "Barbora nepracuje o víkendech"},
-    {"typ": "zakaz", "lekari": ["Cyril"], "smeny": ["den"], "popis": "Cyril jen v noci"},
-    {"typ": "pocet", "lekari": ["David"], "min": 2, "za": "tyden", "popis": "David aspoň 2 služby týdně"},
-    {"typ": "pocet", "lekari": ["Eva"], "max": 3, "za": "tyden", "popis": "Eva nejvýše 3 služby týdně"},
-    {"typ": "pocet", "max": 1, "za": "den", "popis": "Nejvýše jedna služba denně"},
-    {"typ": "odpocinek", "min_hodin": 12, "popis": "Po noční ne hned denní"}
+  "name": "VT2 - Individual availability of doctors",
+  "first_day": "mon",
+  "number_of_days": 7,
+  "doctors": {"Adam": [], "Barbora": [], "Cyril": [], "David": [], "Eva": []},
+  "staffing": [{"count": 1}],
+  "rules": [
+    {"type": "forbidden", "doctors": ["Adam"], "days": ["mon", "wed"], "text": "Adam cannot work on Monday and Wednesday"},
+    {"type": "forbidden", "doctors": ["Barbora"], "days": ["sat", "sun"], "text": "Barbora does not work at weekends"},
+    {"type": "forbidden", "doctors": ["Cyril"], "shifts": ["day"], "text": "Cyril works only at night"},
+    {"type": "count", "doctors": ["David"], "min": 2, "per": "week", "text": "David at least 2 shifts a week"},
+    {"type": "count", "doctors": ["Eva"], "max": 3, "per": "week", "text": "Eva at most 3 shifts a week"},
+    {"type": "count", "max": 1, "per": "day", "text": "At most one shift a day"},
+    {"type": "rest", "min_hours": 12, "text": "No day shift right after a night shift"}
   ]
 }

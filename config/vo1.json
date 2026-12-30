@@ -1,10 +1,10 @@
 {
-  "nazev": "VO1 - Jednoduché plánování",
-  "prvni_den": "po",
-  "dnu": 2,
-  "lekari": {"Adam": [], "Barbora": []},
-  "obsazeni": [{"pocet": 1}],
-  "pravidla": [
-    {"typ": "pocet", "max": 1, "za": "den", "popis": "Nejvýše jedna služba denně"}
+  "name": "VO1 - Simple scheduling",
+  "first_day": "mon",
+  "number_of_days": 2,
+  "doctors": {"Adam": [], "Barbora": []},
+  "staffing": [{"count": 1}],
+  "rules": [
+    {"type": "count", "max": 1, "per": "day", "text": "At most one shift a day"}
   ]
 }

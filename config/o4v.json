@@ -1,18 +1,18 @@
 {
-  "nazev": "O4V - Změny v průběhu plánovaného období",
-  "prvni_den": "po",
-  "dnu": 28,
-  "lekari": {"Adam": [], "Barbora": [], "Cyril": [], "David": [], "Eva": [],
-             "Filip": [], "Gabriela": [], "Hana": [], "Ivan": [], "Jana": []},
-  "obsazeni": [{"pocet": 2}, {"dny": ["po", "ut", "st", "ct", "pa"], "smeny": ["den"], "pocet": 3}],
-  "pravidla": [
-    {"typ": "zakaz", "lekari": ["Adam"], "tydny": [2], "popis": "Adam má 2. týden dovolenou"},
-    {"typ": "zakaz", "lekari": ["Barbora"], "dny": ["po"], "krome": [22], "popis": "Barbora ne v pondělí, kromě posledního (22. den)"},
-    {"typ": "zakaz", "lekari": ["Cyril"], "smeny": ["noc"], "tydny": [1, 2], "popis": "Cyril první dva týdny jen ve dne"},
-    {"typ": "pocet", "lekari": ["David"], "max": 8, "za": "obdobi", "popis": "David nejvýše 8 služeb celkem"},
-    {"typ": "ne_spolu", "lekari": ["Eva", "Filip"], "dny": ["po", "ut", "st", "ct", "pa"], "popis": "Eva a Filip spolu jen o víkendu"},
-    {"typ": "po_sobe", "lekari": ["Gabriela"], "max": 3, "popis": "Gabriela nejvýše 3 dny za sebou"},
-    {"typ": "pocet", "lekari": ["Hana"], "smeny": ["den"], "min": 1, "za": "tyden", "popis": "Hana každý týden aspoň 1 denní"},
-    {"typ": "pocet", "max": 1, "za": "den", "popis": "Nejvýše jedna služba denně"}
+  "name": "O4V - Changes during the planned period",
+  "first_day": "mon",
+  "number_of_days": 28,
+  "doctors": {"Adam": [], "Barbora": [], "Cyril": [], "David": [], "Eva": [],
+              "Filip": [], "Gabriela": [], "Hana": [], "Ivan": [], "Jana": []},
+  "staffing": [{"count": 2}, {"days": ["mon", "tue", "wed", "thu", "fri"], "shifts": ["day"], "count": 3}],
+  "rules": [
+    {"type": "forbidden", "doctors": ["Adam"], "weeks": [2], "text": "Adam is on holiday in week 2"},
+    {"type": "forbidden", "doctors": ["Barbora"], "days": ["mon"], "except": [22], "text": "Barbora not on Mondays, except the last one (day 22)"},
+    {"type": "forbidden", "doctors": ["Cyril"], "shifts": ["night"], "weeks": [1, 2], "text": "Cyril only day shifts in the first two weeks"},
+    {"type": "count", "doctors": ["David"], "max": 8, "per": "period", "text": "David at most 8 shifts in total"},
+    {"type": "not_together", "doctors": ["Eva", "Filip"], "days": ["mon", "tue", "wed", "thu", "fri"], "text": "Eva and Filip together only at weekends"},
+    {"type": "in_a_row", "doctors": ["Gabriela"], "max": 3, "text": "Gabriela at most 3 days in a row"},
+    {"type": "count", "doctors": ["Hana"], "shifts": ["day"], "min": 1, "per": "week", "text": "Hana at least 1 day shift every week"},
+    {"type": "count", "max": 1, "per": "day", "text": "At most one shift a day"}
   ]
 }
